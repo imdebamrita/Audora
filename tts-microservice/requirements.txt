@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pydub
+edge-tts
+google.genai
+python-dotenv
+boto3
+

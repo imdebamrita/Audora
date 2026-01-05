@@ -1,0 +1,44 @@
+services:
+  mongo:
+    image: mongo:latest
+    container_name: audora-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - audora-network
+
+  tts-service:
+    build: ./tts-microservice
+    container_name: audora-tts
+    ports:
+      - "8000:8000"
+    volumes:
+      - uploads_data:/app/local_uploads
+    networks:
+      - audora-network
+
+  audora-web:
+    build: ./audora-app
+    container_name: audora-web
+    ports:
+      - "3000:3000"
+    environment:
+      - MONGODB_URI=mongodb://mongo:27017/audora
+      - BETTER_AUTH_URL=http://localhost:3000
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:-supersecretkey123}
+      - TTS_SERVICE_URL=http://tts-service:8000
+    depends_on:
+      - mongo
+      - tts-service
+    networks:
+      - audora-network
+
+volumes:
+  mongo_data:
+  uploads_data:
+
+networks:
+  audora-network:
+    driver: bridge
